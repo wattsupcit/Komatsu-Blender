@@ -1,32 +1,101 @@
-name: blender-test
+name: render
+run-name: render ${{ inputs.job }}
 on:
-  push:
-    paths: [shot.py, .github/workflows/render.yml]
   workflow_dispatch:
+    inputs:
+      job:        { description: "folder under jobs/ (needs story.py)", required: true, default: "blender-test" }
+      shards:     { description: "parallel shards (max 20)", required: true, default: "12" }
+      first:      { description: "first frame (blank = 0)", required: false, default: "" }
+      last:       { description: "last frame (blank = TOTAL-1 from story.py)", required: false, default: "" }
+
 permissions:
-  contents: read
+  contents: write
+
 jobs:
-  frames:
+  plan:
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.m.outputs.matrix }}
+      total:  ${{ steps.m.outputs.total }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          J="jobs/${{ inputs.job }}"; test -f "$J/story.py" || { echo "no $J/story.py"; exit 1; }
+          TOTAL=$(grep -oP 'TOTAL\s*=\s*\K[0-9]+' "$J/story.py" | head -1)
+          A="${{ inputs.first }}"; B="${{ inputs.last }}"
+          A=${A:-0}; B=${B:-$((TOTAL-1))}
+          echo "total=$((B-A+1))" >> "$GITHUB_OUTPUT"
+          echo "matrix=$(python3 tools/shards.py $A $B ${{ inputs.shards }})" >> "$GITHUB_OUTPUT"
+          echo "frames $A-$B of TOTAL=$TOTAL"
+
+  render:
+    needs: plan
     runs-on: ubuntu-24.04
     strategy:
-      matrix:
-        shard: [0, 1, 2, 3, 4, 5, 6, 7]
+      fail-fast: false
+      matrix: ${{ fromJson(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.11' }
-      - run: sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 libxkbcommon0
-      - run: pip install -q bpy==4.5.4
-      - run: python shot.py --start $(( ${{ matrix.shard }} * 15 )) --end $(( ${{ matrix.shard }} * 15 + 15 )) > log.txt || (tail -40 log.txt; exit 1)
+      - name: Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 libxkbcommon0
+          pip install -q bpy==4.5.4 pillow
+      - name: Render ${{ matrix.range }}
+        run: python kit/render.py "${{ inputs.job }}" --frames "${{ matrix.range }}" > log.txt || (tail -40 log.txt; exit 1)
       - uses: actions/upload-artifact@v4
-        with: { name: 'frames-${{ matrix.shard }}', path: frames, retention-days: 1 }
-  video:
-    needs: frames
+        with:
+          name: frames-${{ matrix.i }}
+          path: frames/
+          retention-days: 3
+          compression-level: 0
+
+  finish:
+    needs: [plan, render]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { pattern: 'frames-*', merge-multiple: true, path: frames }
-      - run: which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
-      - run: test $(ls frames | wc -l) -eq 120 && ffmpeg -v error -framerate 30 -i frames/f%04d.png -c:v libx264 -pix_fmt yuv420p -crf 17 blender-test.mp4
+        with:
+          pattern: "frames-*"
+          path: frames
+          merge-multiple: true
+      - name: Encode
+        run: |
+          which ffmpeg >/dev/null || { sudo apt-get update -y && sudo apt-get install -y ffmpeg; }
+          J="jobs/${{ inputs.job }}"; mkdir -p out
+          ls frames | head -3; echo "frames: $(ls frames | grep -c '^f')";
+          FIRST=$(ls frames | grep '^f' | head -1 | sed 's/[^0-9]//g' | sed 's/^0*//'); FIRST=${FIRST:-0}
+          if [ ! -f "$J/mix_raw.wav" ] && [ -f "$J/voice.mp3" ]; then
+            if [ -f "$J/music.wav" ] && [ -f "$J/sfx.wav" ]; then
+              python3 -c "import numpy" 2>/dev/null || pip install -q numpy
+              python3 tools/mix.py "$J/voice.mp3" "$J/music.wav" "$J/sfx.wav" "$J/mix_raw.wav"
+            else
+              ffmpeg -v error -y -i "$J/voice.mp3" -ac 1 -ar 48000 "$J/mix_raw.wav"   # voice only
+            fi
+          fi
+          if [ -f "$J/mix_raw.wav" ]; then
+            ffmpeg -v error -y -i "$J/mix_raw.wav" -af "loudnorm=I=-14:TP=-1.5:LRA=7" -ar 48000 -ac 2 mix.wav
+            ffmpeg -v error -y -framerate 30 -start_number $FIRST -i frames/f%04d.png -i mix.wav -map 0:v:0 -map 1:a:0 \
+              -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -c:a aac -b:a 192k -shortest -movflags +faststart out/${{ inputs.job }}.mp4
+          else
+            ffmpeg -v error -y -framerate 30 -start_number $FIRST -i frames/f%04d.png \
+              -c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -movflags +faststart out/${{ inputs.job }}.mp4
+          fi
+          ffprobe -v error -show_entries format=duration -show_entries stream=width,height -of compact out/${{ inputs.job }}.mp4
+          echo "--- QA (empty = no black/frozen spans)"
+          ffmpeg -i out/${{ inputs.job }}.mp4 -vf "freezedetect=n=0.0005:d=0.4,blackdetect=d=0.05" -an -f null - 2>&1 | grep -E "freeze_start|black_start" || true
+          ffmpeg -v error -y -i out/${{ inputs.job }}.mp4 -vf "fps=2,scale=180:-1,tile=10x4" -frames:v 1 out/qa_sheet.jpg
       - uses: actions/upload-artifact@v4
-        with: { name: blender-test, path: blender-test.mp4, retention-days: 7 }
+        with:
+          name: video-${{ inputs.job }}
+          path: out/
+          retention-days: 7
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.job }}-${{ github.run_number }}"
+          gh release create "$TAG" out/* --title "$TAG" --notes "Rendered by run ${{ github.run_id }}" 

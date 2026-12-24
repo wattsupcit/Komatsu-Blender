@@ -1,0 +1,30 @@
+name: stills
+run-name: stills ${{ inputs.job }}
+on:
+  workflow_dispatch:
+    inputs:
+      job:    { description: "folder under jobs/", required: true, default: "blender-test" }
+      frames: { description: "comma separated frame numbers", required: true }
+permissions:
+  contents: write
+jobs:
+  stills:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq libgl1 libegl1 libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 libxkbcommon0
+          pip install -q bpy==4.5.4 pillow
+      - name: Render stills
+        run: |
+          python kit/render.py "${{ inputs.job }}" --frames "${{ inputs.frames }}" --scale 50 --out stills > log.txt || (tail -40 log.txt; exit 1)
+          python -c "from PIL import Image; import glob; f=sorted(glob.glob('stills/f*.png'))[:8]; s=Image.new('RGB',(270*len(f),480)); [s.paste(Image.open(p).resize((270,480)),(270*i,0)) for i,p in enumerate(f)]; s.save('stills/sheet.jpg')"
+      - name: Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ inputs.job }}-stills-${{ github.run_number }}"
+          gh release create "$TAG" stills/sheet.jpg --title "$TAG" --notes "stills: ${{ inputs.frames }}"
