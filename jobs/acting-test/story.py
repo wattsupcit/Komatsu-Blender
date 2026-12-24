@@ -1,4 +1,4 @@
-"""Acting test: voice-test lines with squash, camera punch-ins, captions and SFX. 8 s."""
+"""Acting test: voice-test lines with squash, camera punch-ins, SFX (no captions). 8 s."""
 import importlib.util, math, os
 import bpy
 
@@ -9,26 +9,9 @@ base = importlib.util.module_from_spec(spec); spec.loader.exec_module(base)
 TOTAL = 240
 SCI = [(0.0, .39), (.70, 1.76), (3.14, 3.84)]
 CHEF = [(2.29, 2.76), (4.63, 5.33), (5.72, 6.42)]
-CAPS = [(0.0, .55), (.70, 1.20), (1.20, 1.90), (2.29, 3.00), (3.14, 4.10), (4.63, 5.50), (5.72, 6.45)]
-caps = []
-
-def caption(i):
-    bpy.ops.mesh.primitive_plane_add(size=1)
-    o = bpy.context.object
-    m = bpy.data.materials.new(f'cap{i}'); m.use_nodes = True; nt = m.node_tree; nt.nodes.clear()
-    out = nt.nodes.new('ShaderNodeOutputMaterial'); mix = nt.nodes.new('ShaderNodeMixShader')
-    clear = nt.nodes.new('ShaderNodeBsdfTransparent'); em = nt.nodes.new('ShaderNodeEmission')
-    tex = nt.nodes.new('ShaderNodeTexImage'); tex.image = bpy.data.images.load(f'{HERE}/caps/c{i}.png'); tex.extension = 'CLIP'
-    nt.links.new(tex.outputs['Color'], em.inputs['Color']); nt.links.new(tex.outputs['Alpha'], mix.inputs['Fac'])
-    nt.links.new(clear.outputs[0], mix.inputs[1]); nt.links.new(em.outputs[0], mix.inputs[2])
-    nt.links.new(mix.outputs[0], out.inputs['Surface']); o.data.materials.append(m)
-    o.visible_shadow = False; o.visible_diffuse = False; o.visible_glossy = False
-    o.parent = base.cam
-    return o
 
 def setup():
     base.setup()
-    caps.extend(caption(i) for i in range(len(CAPS)))
 
 def act(tag, x, state, f, hop=0, shake=0):
     """Place a character; squash for a few frames whenever its expression changes."""
@@ -67,8 +50,3 @@ def pose(f):
     else:          x, lens, dist = .75, 100 + 10*max(0, 1 - (t-6.45)/.2), 10.4
     base.cam.data.lens = lens
     base.cam.location = (x, -dist, 2.35); base.cam.rotation_euler = (math.radians(89), 0, 0)
-    for i, (o, (a, b)) in enumerate(zip(caps, CAPS)):
-        o.hide_render = not a <= t < b
-        pop = 1 + .12*max(0, 1 - (t-a)/.12) if t >= a else 1
-        s = 2 * 36 / lens * pop                      # fills the frame at 2 units from the camera
-        o.location = (0, 0, -2); o.scale = (s*1080/1920, s, 1)
