@@ -1,0 +1,15 @@
+name: publish
+on:
+  push:
+    paths: [.github/workflows/publish.yml]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  release:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: blender-test, run-id: 51559783448, github-token: '${{ github.token }}' }
+      - run: gh release create blender-test-1 blender-test.mp4 --repo "$GITHUB_REPOSITORY" --title "Blender test 1"
+        env: { GH_TOKEN: '${{ github.token }}' }
