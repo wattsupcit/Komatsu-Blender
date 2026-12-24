@@ -3,7 +3,7 @@ run-name: stills ${{ inputs.job }}
 on:
   workflow_dispatch:
     inputs:
-      job:    { description: "folder under jobs/", required: true, default: "blender-test" }
+      job:    { description: "folder under jobs/", required: true, default: "acting-test" }
       frames: { description: "comma separated frame numbers", required: true }
 permissions:
   contents: write

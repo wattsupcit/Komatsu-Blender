@@ -11,7 +11,7 @@ Blender version of the Komatsu workshop: cartoon shorts built in Python and rend
 
 ## Layout
 - `kit/render.py`: renders one job
-- `kit/engine/`: `toon.py` (materials, outlines, shapes), `cast.py` (characters), `sets.py` (sets, lights, camera)
+- `kit/engine/`: `toon.py` (materials, outlines, shapes), `sets.py` (sets, lights, camera)
 - `jobs/<slug>/`: one folder per video
 - `tools/`: `relay.py`, `mix.py`, `shards.py`
 - `skill/SKILL.md`: the pipeline

@@ -3,7 +3,7 @@ run-name: render ${{ inputs.job }}
 on:
   workflow_dispatch:
     inputs:
-      job:        { description: "folder under jobs/ (needs story.py)", required: true, default: "blender-test" }
+      job:        { description: "folder under jobs/ (needs story.py)", required: true, default: "acting-test" }
       shards:     { description: "parallel shards (max 20)", required: true, default: "12" }
       first:      { description: "first frame (blank = 0)", required: false, default: "" }
       last:       { description: "last frame (blank = TOTAL-1 from story.py)", required: false, default: "" }
