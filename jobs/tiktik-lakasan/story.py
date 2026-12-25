@@ -199,7 +199,7 @@ def pose(f):
         G['lamp'].energy = 45 if (f//2) % 5 else 18
         jun('j_listen' if f < 436 else 'j_scared', .2, tint=COLD, lean=-.05 if f >= 436 else .06)
         sprite('s1', -.5, -.1, 2.7 + .1*ease(f, 415, 440), pop(f, 415)*1.6, tint=(1,1,1))
-        sprite('s2', .72, -.1, 3.05 + .1*ease(f, 436, 452), pop(f, 436)*1.25)
+        sprite('s2', .72, -.1, 2.8 + .1*ease(f, 436, 452), pop(f, 436)*1.25)
         if f >= 440:
             for o in G['eyes']: show(o, True)
     elif f < 588:                                 # 6. "Lakasan mo pa, please!"
@@ -209,8 +209,8 @@ def pose(f):
             talking = loud(f)
             st = 'j_beg' if (f//6) % 2 == 0 and talking else 'j_beg_b'
             jun(st, .2 + .02*math.sin(f*1.9), tint=COLD, lean=.07*math.sin(f/6), sq=1 + .03*(1 if talking else 0))
-        for i, (tag, a, x, z) in enumerate((('s1',460,-.45,2.55), ('s2',498,.82,2.7), ('s3',532,-.3,2.9), ('s4',560,.65,2.95))):
-            if a <= f < a+40: sprite(tag, x, -.1, z + .004*(f-a), pop(f, a)*(1.35 - .25*i), tint=(1,1,1))
+        for i, (tag, a, x, z) in enumerate((('s1',460,-.45,2.4), ('s2',498,.82,2.45), ('s3',532,-.3,2.55), ('s4',560,.65,2.55))):
+            if a <= f < a+40: sprite(tag, x, -.1, z + .001*(f-a), pop(f, a)*(1.35 - .25*i), tint=(1,1,1))
         if f < 484 or 540 <= f:
             for o in G['eyes']: show(o, True)
     elif f < 710:                                 # 7. silence... then a tap
