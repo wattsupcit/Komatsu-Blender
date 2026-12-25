@@ -83,7 +83,7 @@ def state(f):
         d = lerp(6.5, 6.2, ease(f, 297, 303)); sh = .03*math.sin(f*2.9)*clamp((318-f)/16)
         cam = (.66+sh, d, 1.04)
         char(o, 'nuno', f, .66, arms='pointR' if f >= 314 else 'up', face='angry', y=-.12)
-        if f < 330: sprite(o, 'bang', 'hoy', (.66, -.3, screen_z(330, d-.3, 1.04)), 1.55*pop(f, 298)+.001)
+        if f < 330: sprite(o, 'bang', 'hoy', (.66, -.3, screen_z(342, d-.3, 1.04)), 1.55*pop(f, 298)+.001)
     elif f < 446:                                   # chill lang
         cam = (0, lerp(9.5, 9.2, ease(f, 349, 446)), 1.59)
         hop = .18*math.sin(math.pi*clamp((f-407)/12))
@@ -106,7 +106,7 @@ def state(f):
         sprite(o, 'receipt', f'receipt{n}', (-.4, dd-d, screen_z(850, dd, cz)), w+.001, rot=1.5*math.sin(f/19))
     elif f < 833:                                   # wala akong pera
         x = -.5; d = lerp(7.5, 7.2, ease(f, 743, 800)); cam = (x, d, 1.24)
-        hop = .2*math.sin(math.pi*clamp((f-745)/12)); shake = .012*math.sin(f*2.3)
+        hop = .12*math.sin(math.pi*clamp((f-745)/12)); shake = .012*math.sin(f*2.3)
         char(o, 'jepoy', f, x+shake, arms='cheek', face='shock', z=hop)
     elif f < 914:                                   # paa mo na lang
         look = DARK; d = lerp(6.6, 5.7, ease(f, 833, 905)); cam = (.71, d, .96)
@@ -131,6 +131,7 @@ def state(f):
         hop = .14*math.sin(math.pi*clamp((f-1150)/12))
         char(o, 'nuno', f, x, arms='pointR', face='happy', y=-.12, z=hop)
         held(o, 'nuno', x, 'sign', (900,630), (260,590), z=hop, k=pop(f, 1134), y=-.12)
+    o = [(a, b, (x, y, z+.055), c, d_, e) for a, b, (x, y, z), c, d_, e in o]   # keep soles above the ground and path
     return look, cam, o, show
 
 def foot(o, x, f, grow):
