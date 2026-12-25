@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Relay helper for Komatsu-Blender. Needs env GH_TOKEN (read it from Supabase table public.secrets; never print it).
-  python3 relay.py setup [dir]                 clone or update the repo (default ./Komatsu-Blender)
+"""Relay helper for Komatsu-Blender-Workshop. Needs env GH_TOKEN (read it from Supabase table public.secrets; never print it).
+  python3 relay.py setup [dir]                 clone or update the repo (default ./Komatsu-Blender-Workshop)
   python3 relay.py save <slug> ["message"]     SAVE: commit everything in jobs/<slug>, push, then VERIFY it is on GitHub (run inside the clone, every few minutes)
   python3 relay.py push <slug> ["message"]     older, unverified version of save
   python3 relay.py dispatch <slug> [shards=12] [first] [last]
@@ -8,7 +8,7 @@
   python3 relay.py fetch <slug> [outdir=.]     download the newest release files for the job
   python3 relay.py cleanup <slug>              DONE: delete jobs/<slug>, its releases and tags (run inside the clone)"""
 import os, sys, json, base64, subprocess, urllib.request, urllib.error
-REPO = "wattsupcit/Komatsu-Blender"; API = f"https://api.github.com/repos/{REPO}"
+REPO = "wattsupcit/Komatsu-Blender-Workshop"; API = f"https://api.github.com/repos/{REPO}"
 TOK = os.environ.get("GH_TOKEN") or sys.exit("set GH_TOKEN first")
 HDR = {"Authorization": f"Bearer {TOK}", "Accept": "application/vnd.github+json"}
 AUTH = "AUTHORIZATION: basic " + base64.b64encode(f"x-access-token:{TOK}".encode()).decode()
@@ -37,7 +37,7 @@ def runs(n):
 def purge_runs(slug):
     """Delete this job's workflow runs (their logs and run files go with them). Called by cleanup."""
     import json, os, urllib.request
-    base = "https://api.github.com/repos/wattsupcit/Komatsu-Blender"
+    base = "https://api.github.com/repos/wattsupcit/Komatsu-Blender-Workshop"
     def call(u, m="GET"):
         rq = urllib.request.Request(base + u, method=m, headers={"Authorization": "Bearer " + os.environ["GH_TOKEN"]})
         b = urllib.request.urlopen(rq).read()
@@ -56,7 +56,7 @@ def main():
     if len(sys.argv) < 2: sys.exit(__doc__)
     c, a = sys.argv[1], sys.argv[2:]
     if c == "setup":
-        d = a[0] if a else "Komatsu-Blender"
+        d = a[0] if a else "Komatsu-Blender-Workshop"
         if os.path.isdir(d + "/.git"): git("-C", d, "pull", "-q", "--ff-only")
         else: git("clone", "-q", f"https://github.com/{REPO}.git", d)
         subprocess.run(["git", "-C", d, "config", "user.email", "claude@users.noreply.github.com"])
@@ -64,7 +64,7 @@ def main():
     elif c == "save":
         slug = a[0]; msg = a[1] if len(a) > 1 else f"save {slug}"
         root = subprocess.run(["git", "rev-parse", "--show-toplevel"], capture_output=True, text=True)
-        if root.returncode: sys.exit("run this inside the Komatsu-Blender clone")
+        if root.returncode: sys.exit("run this inside the Komatsu-Blender-Workshop clone")
         os.chdir(root.stdout.strip()); os.makedirs(f"jobs/{slug}", exist_ok=True)
         subprocess.run(["git", "add", "-A", f"jobs/{slug}"], check=True)
         if subprocess.run(["git", "diff", "--cached", "--quiet"]).returncode:

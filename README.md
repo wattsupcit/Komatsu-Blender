@@ -2,7 +2,7 @@
   <img src="assets/banner.gif" width="100%" alt="Welcome to Komatsu Workshop - Cyd x Claude">
 </p>
 
-# Komatsu-Blender
+# Komatsu-Blender-Workshop
 Blender version of the Komatsu workshop: cartoon shorts built in Python and rendered on GitHub Actions. Experimental. Jobs and notes are tracked in the office (Komatsu Forge).
 
 <p align="center">
