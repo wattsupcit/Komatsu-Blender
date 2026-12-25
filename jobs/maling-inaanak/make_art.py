@@ -27,11 +27,15 @@ def boyhead(im,face):
     for y in range(250,420):
         for x in range(740):
             r,g,b,a=px[x,y]
-            if a>200 and r>200 and g>150 and b<130: px[x,y]=(55,38,40,255)
+            if a>100 and r>110 and g>80 and r-b>55 and g-b>30: px[x,y]=(55,38,40,a)
     d=ImageDraw.Draw(im)
     for s in (-1,1): d.polygon([(368,478),(368+s*45,466),(368+s*105,500),(368+s*50,508)],fill=INK)
     if face=='sus':   # left eyebrow gone
-        d.rounded_rectangle([244,343,352,382],16,fill=im.getpixel((365,362)))
+        d.rounded_rectangle([244,343,352,382],16,fill=im.getpixel((300,400)))
+        px=im.load()
+        for y in range(338,388):   # blend the patch into the forehead shading
+            for x in range(240,357):
+                if px[x,y]==px[300,400]: px[x,y]=px[368,y]
     return im
 def elfhead(im,face):
     d=ImageDraw.Draw(im)

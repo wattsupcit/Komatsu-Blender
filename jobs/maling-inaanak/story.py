@@ -95,7 +95,7 @@ def pose(f):
         bpy.data.objects['shadow_boy'].hide_render=True
     else: bpy.data.objects['shadow_boy'].hide_render=False
     gone=not (4.64<=t<18.36) or t<4.64
-    hide_elf=(4.64<=t<18.36) or (63.67<=t<66.45) or (60.77<=t<63.67) or (36.82<=t<39.42)
+    hide_elf=(4.64<=t<18.36) or (63.67<=t<66.45) or (60.77<=t<63.67) or (36.82<=t<39.42) or (47.97<=t<50.02)
     if hide_elf:
         for d in (elf.legs,elf.arm,elf.head):
             for o,_ in d.values(): o.hide_render=True
@@ -128,5 +128,8 @@ def pose(f):
     look.apply()
     sun=bpy.data.lights['sun']; sun.color=(1.0,.88,.72); sun.energy=2.4   # bright Christmas morning
     heavy.apply(cam,C,f)
+    if os.environ.get('EMPTY'):      # empty-set still for the picture sheet
+        for o in bpy.data.objects:
+            if o.name.split('.')[0].split('_')[0] in ('boy','elf','shadow','sib','sweat','wallet','coin','bill','remote','ham','slippers','knock','psst','mano'): o.hide_render=True
     cam.data.dof.aperture_fstop=2.0
     if closeup: cam.data.dof.focus_distance=C.state(f)[1]-.9
