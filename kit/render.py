@@ -6,6 +6,7 @@ p = argparse.ArgumentParser()
 p.add_argument('job'); p.add_argument('--frames'); p.add_argument('--scale', type=int, default=100)
 p.add_argument('--samples', type=int, default=16); p.add_argument('--out', default='frames')
 a = p.parse_args()
+sys.path.append(os.path.join(ROOT, 'tools')); import check_art; check_art.require(a.job)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sys.path[:0] = [os.path.join(ROOT, 'jobs', a.job), os.path.join(ROOT, 'kit', 'engine')]
 story = importlib.import_module('story'); story.setup()

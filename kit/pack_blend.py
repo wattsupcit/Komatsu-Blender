@@ -4,6 +4,7 @@ import importlib, os, sys
 import bpy
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 job, first, last, out = sys.argv[1], int(sys.argv[2]), int(sys.argv[3]), os.path.abspath(sys.argv[4])
+sys.path.append(os.path.join(ROOT, 'tools')); import check_art; check_art.require(job)
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sys.path[:0] = [os.path.join(ROOT, 'jobs', job), os.path.join(ROOT, 'kit', 'engine')]
 story = importlib.import_module('story'); story.setup()
