@@ -3,7 +3,7 @@
 </p>
 
 # Komatsu-Blender
-Blender version of the Komatsu workshop: cartoon shorts built in Python and rendered on GitHub Actions. Experimental. The office (Komatsu Forge) is not connected yet.
+Blender version of the Komatsu workshop: cartoon shorts built in Python and rendered on GitHub Actions. Experimental. Jobs and notes are tracked in the office (Komatsu Forge).
 
 <p align="center">
   <img src="assets/workshop.gif" width="100%" alt="Inside the workshop: the crew busy forging">
@@ -11,7 +11,7 @@ Blender version of the Komatsu workshop: cartoon shorts built in Python and rend
 
 ## Layout
 - `kit/render.py`: renders one job
-- `kit/engine/`: `toon.py` (materials, outlines, shapes), `sets.py` (sets, lights, camera)
+- `kit/engine/`: `toon.py` (materials, outlines, shapes), `sets.py` (stage, lights, camera; each video builds its own set)
 - `jobs/<slug>/`: one folder per video
 - `tools/`: `relay.py`, `mix.py`, `shards.py`
 - `skill/SKILL.md`: the pipeline

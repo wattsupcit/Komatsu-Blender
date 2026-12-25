@@ -4,9 +4,7 @@ Pieces meant to be flush go in jobs/<job>/art/flush.txt, one per line: <path und
 import os, sys
 from PIL import Image
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# jobs made before this check (2026-12-25)
-OLD = {'acting-test', 'arm-fix', 'camera-test', 'camera-test-2', 'camera-test-3', 'camera-test-4', 'pasko-sample',
-       'pustiso-ni-lola', 'rig-test', 'tabi-tabi-po', 'talk-test', 'tiktik-lakasan', 'walk-fix'}
+OLD = set()   # jobs exempt from the check
 
 def check(job):
     art = os.path.join(ROOT, 'jobs', job, 'art')
