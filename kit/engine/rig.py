@@ -9,7 +9,7 @@ import bpy
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'chars')
 W, HPX, PIV, NECK = 740, 1600, (370, 1563), (370, 716)
 
-def _card(tag, path, H, pivot, depth):
+def _card(tag, path, H, pivot, depth, W=W):
     s = H / HPX
     x0, x1 = -pivot[0]*s, (W - pivot[0])*s
     z0, z1 = -(HPX - pivot[1])*s, pivot[1]*s
@@ -33,7 +33,8 @@ class Char:
         P = f'{ROOT}/poses'
         self.legs = {k: _card(f'{name}_l_{k}', f'{P}/legs_{k}.png', H, PIV, .006) for k in ('stand', 'a', 'b', 'wide')}
         self.body = _card(f'{name}_body', f'{ROOT}/{name}/body.png', H, PIV, 0.0)
-        self.arm = {k: _card(f'{name}_a_{k}', f'{P}/a_{k}.png', H, PIV, -.008) for k in ('hang', 'hip', 'up', 'cheek', 'point', 'walkA', 'walkB')}
+        self.arm = {k: _card(f'{name}_g_{k}', f'{P}/g_{k}.png', H, (570, PIV[1]), -.008 if k.startswith('hip') else -.022, W=1140)
+                    for g in ('hip', 'up', 'cheek', 'point') for k in (g, g + '_mid')}
         self.head = {k: _card(f'{name}_h_{k}', f'{ROOT}/{name}/h_{k}.png', H, NECK, -.016) for k in ('deadpan', 'blink', 'sus', 'smug', 'shock', 'happy', 'talk')}
         W_ = os.path.join(ROOT, '..', 'walk')
         d = next(g for g in ('office', 'random') if os.path.exists(f'{W_}/{g}/{name}_walk0.png'))
@@ -71,8 +72,13 @@ class Char:
         # Original full drawings for walking and standing; layered parts only for arm gestures.
         parts = [c for d in (self.legs, self.arm, self.head) for c in d.values()] + [self.body] + self.cycle
         if walking is not None: show = [self.cycle[walking]]
-        elif arms == 'hang': show = [self.cycle[0]] + ([] if face == 'deadpan' else [self.head[face]])
-        else: show = [self.legs['stand'], self.body, self.arm[arms], self.head[face]]
+        elif arms == 'hang' and not (since_a > 0 and f - since_a < 3): show = [self.cycle[0]] + ([] if face == 'deadpan' else [self.head[face]])
+        else:
+            pose = arms
+            if since_a > 0 and f - since_a < 3:      # 3-frame in-between on every arm change
+                before = max((e for e in self.ev['arms'] if e[0] < since_a), key=lambda e: e[0])[1]
+                pose = (arms if arms != 'hang' else before) + '_mid'
+            show = [self.legs['stand'], self.body, self.arm[pose], self.head[face]] if pose in self.arm else [self.cycle[0], self.head[face]]
         visible = {o for o, _ in show}
         neck = (PIV[1] - NECK[1])*self.H/HPX
         heads = {o for o, _ in self.head.values()}
