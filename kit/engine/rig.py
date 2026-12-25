@@ -25,7 +25,6 @@ def _card(tag, path, H, pivot, depth):
     nt.links.new(clear.outputs[0], mix.inputs[1]); nt.links.new(em.outputs[0], mix.inputs[2])
     nt.links.new(mix.outputs[0], out.inputs['Surface']); me.materials.append(m)
     o = bpy.data.objects.new(tag, me); bpy.context.scene.collection.objects.link(o)
-    o.visible_shadow = False
     return o, depth
 
 class Char:
@@ -36,6 +35,9 @@ class Char:
         self.body = _card(f'{name}_body', f'{ROOT}/{name}/body.png', H, PIV, 0.0)
         self.arm = {k: _card(f'{name}_a_{k}', f'{P}/a_{k}.png', H, PIV, -.008) for k in ('hang', 'hip', 'up', 'cheek', 'point', 'walkA', 'walkB')}
         self.head = {k: _card(f'{name}_h_{k}', f'{ROOT}/{name}/h_{k}.png', H, NECK, -.016) for k in ('deadpan', 'blink', 'sus', 'smug', 'shock', 'happy', 'talk')}
+        W_ = os.path.join(ROOT, '..', 'walk')
+        d = next(g for g in ('office', 'random') if os.path.exists(f'{W_}/{g}/{name}_walk0.png'))
+        self.cycle = [_card(f'{name}_w_{i}', f'{W_}/{d}/{name}_walk{i}.png', H, PIV, .002) for i in range(8)]
         self.ev = {'arms': [(0, 'hang')], 'face': [(0, 'deadpan')]}
         self.walks, self.talks, self.blinks, self.hops = [], [], [], []
 
@@ -43,7 +45,7 @@ class Char:
     def arms(self, f, name): self.ev['arms'].append((f, name)); return self
     def face(self, f, name): self.ev['face'].append((f, name)); return self
     def walk(self, f0, x0, x1, speed=.9):
-        n = max(8, round(abs(x1 - x0)/speed*16/4)*4)   # one stride per 16 frames
+        n = max(24, round(abs(x1 - x0)/speed*30/24)*24)   # one 8-drawing cycle per 24 frames
         self.walks.append((f0, f0 + n, x0, x1)); return f0 + n
     def talk(self, f0, f1): self.talks.append((f0, f1)); return self
     def blink(self, f): self.blinks.append(f); return self
@@ -55,36 +57,25 @@ class Char:
 
     def pose(self, f):
         since_a, arms = self._now('arms', f); since_f, face = self._now('face', f)
-        x, legs, bob, lean = self.x, 'stand', 0.0, 0.0
+        x, walking, bob, lean = self.x, None, 0.0, 0.0
         for f0, f1, x0, x1 in sorted(self.walks):
             if f >= f1: x = x1
             elif f >= f0:
                 x = x0 + (x1 - x0)*(f - f0)/(f1 - f0); i = (f - f0)//4
-                legs = ('a', 'stand', 'b', 'stand')[i % 4]
-                arms = 'walkA' if (f - f0)//8 % 2 == 0 else 'walkB'
-                bob = .05*abs(math.sin(math.pi*(f - f0)/8)); lean = math.radians(3 if i % 2 == 0 else -3)
+                walking = (f - f0)//3 % 8
             elif f < sorted(self.walks)[0][0]: x = x0
-        neck_bob = 0.0
-        if any(a <= f < b for a, b in self.talks):
-            if (f//5) % 2: neck_bob = .014*self.H/3.15
-            if (f//5) % 2: face = 'talk'
+        if any(a <= f < b for a, b in self.talks) and (f//4) % 2 == 0: face = 'talk'
         if any(b <= f < b + 3 for b in self.blinks): face = 'blink'
         for h0, h, n in self.hops:
             if h0 <= f < h0 + n: bob += h*math.sin(math.pi*(f - h0)/n)
-        # squash on every pose change, small pop on every face change
-        sx = sz = 1.0
-        d = f - since_a
-        if since_a > 0 and 0 <= d < 3: sx, sz = 1.06, .93
-        elif since_a > 0 and 3 <= d < 6: sx, sz = .98, 1.03
-        pop = 1.08 if since_f > 0 and 0 <= f - since_f < 2 else 1.0
-        breathe = 1 + .006*math.sin(f/9 + self.x*3)
-        cards = list(self.legs.items()) + [(None, self.body)] + list(self.arm.items()) + list(self.head.items())
-        show = {self.legs[legs][0], self.body[0], self.arm[arms][0], self.head[face][0]}
-        fl = self.facing
-        for _, (o, depth) in cards:
-            o.hide_render = o not in show
-            o.scale = (fl*sx, 1, sz*breathe); o.rotation_euler = (0, lean, 0)
-            o.location = (x, self.y + depth, bob)
+        # Original full drawings for walking and standing; layered parts only for arm gestures.
+        parts = [c for d in (self.legs, self.arm, self.head) for c in d.values()] + [self.body] + self.cycle
+        if walking is not None: show = [self.cycle[walking]]
+        elif arms == 'hang': show = [self.cycle[0]] + ([] if face == 'deadpan' else [self.head[face]])
+        else: show = [self.legs['stand'], self.body, self.arm[arms], self.head[face]]
+        visible = {o for o, _ in show}
         neck = (PIV[1] - NECK[1])*self.H/HPX
-        for o, depth in self.head.values():
-            o.scale = (fl*sx*pop, 1, sz*pop); o.location = (x, self.y + depth, bob + neck*sz*breathe + neck_bob)
+        heads = {o for o, _ in self.head.values()}
+        for o, depth in parts:
+            o.hide_render = o not in visible
+            o.scale = (self.facing, 1, 1); o.location = (x, self.y + depth, bob + (neck if o in heads else 0))
