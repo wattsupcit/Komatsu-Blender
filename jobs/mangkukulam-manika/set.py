@@ -11,8 +11,8 @@ def build():
     ground = mat('ground', (78, 66, 60)); wall = mat('wall', (90, 150, 150)); trim = mat('trim', (226, 214, 180)); black = mat('spk', (30, 28, 40))
     pink = mat('vk', (190, 45, 90)); screen = mat('scr', (110, 210, 255), glow=1.4)
     # ---- hut
-    box((0, 0, -.15), (14, 9, .3), wood)
-    for i in range(-7, 8): box((i*.9, 0, .006), (.03, 9, .01), wood2, line=0)
+    box((0, -3.5, -.15), (14, 16, .3), wood)
+    for i in range(-7, 8): box((i*.9, -3.5, .006), (.03, 16, .01), wood2, line=0)
     for i in range(34):
         x = -5.6 + i*.34
         cone((x, 2.2, 0), (x, 2.2, 5.4), .165, .165, bam if i % 2 else bam2, line=.012, verts=12)
@@ -36,7 +36,7 @@ def build():
         o = bpy.data.objects.new('c', l); S.collection.objects.link(o); o.location = (x, y-.25, h+.3)
     # ---- yard
     X = 30
-    box((X, 0, -.15), (16, 12, .3), ground)
+    box((X, -3, -.15), (16, 18, .3), ground)
     box((X+.3, 3.0, 1.5), (4.0, .3, 3.0), wall)
     for k in range(9): box((X+.3, 2.84, .2+k*.33), (4.0, .02, .025), trim, line=0)
     cone((X+.3, 3.0, 2.95), (X+.3, 3.0, 4.2), 3.0, .1, thatch, verts=4)
