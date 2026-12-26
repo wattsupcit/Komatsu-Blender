@@ -1,0 +1,55 @@
+name: eevee test
+run-name: eevee speed test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.11' }
+      - name: Blender
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1 libegl1 libegl-mesa0 libgl1-mesa-dri libxi6 libxxf86vm1 libxfixes3 libxrender1 libsm6 libxkbcommon0
+          pip install -q bpy==4.5.4 pillow
+      - name: Speed test
+        run: |
+          cat > t.py <<'PY'
+          import os, subprocess, time
+          from PIL import Image
+          s = open('kit/render.py').read()
+          old = "S.render.engine = 'CYCLES'; S.cycles.device = 'CPU'; S.cycles.samples = a.samples"
+          assert old in s
+          open('kit/render_eevee.py', 'w').write(s.replace(old, "S.render.engine = 'BLENDER_EEVEE_NEXT'; S.eevee.taa_render_samples = a.samples")
+              + "\nimport gpu\nprint('RENDERER:', gpu.platform.renderer_get())\n")
+          def run(script, frames, out):
+              t = time.time()
+              cmd = f"xvfb-run -a python kit/{script} amalanhig-zigzag --frames {frames} --out {out} > {out}.log 2>&1"
+              if subprocess.run(cmd, shell=True).returncode:
+                  print(open(f'{out}.log').read()[-3000:]); raise SystemExit(1)
+              return time.time() - t
+          def report(line):
+              print(line, flush=True)
+              open(os.environ['GITHUB_STEP_SUMMARY'], 'a').write(line + '\n\n')
+          c = run('render.py', '100-105', 'cycles') / 6
+          report(f"Cycles: {c:.2f} sec per frame")
+          run('render_eevee.py', '100', 'warm')
+          e = run('render_eevee.py', '100-159', 'eevee') / 60
+          report([l.strip() for l in open('eevee.log') if l.startswith('RENDERER')][0])
+          report(f"Eevee: {e:.2f} sec per frame")
+          os.makedirs('out', exist_ok=True)
+          sheet = Image.new('RGB', (1090, 960), 'red')
+          for x, d in ((0, 'cycles'), (550, 'eevee')):
+              sheet.paste(Image.open(f'{d}/f0100.png').convert('RGB').resize((540, 960)), (x, 0))
+          sheet.save('out/left_cycles_right_eevee.jpg')
+          PY
+          python t.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: eevee-compare
+          path: out/
+          retention-days: 7
