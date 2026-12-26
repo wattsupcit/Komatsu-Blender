@@ -33,7 +33,7 @@ class Char:
         P = f'{ROOT}/poses'
         self.legs = {k: _card(f'{name}_l_{k}', f'{P}/legs_{k}.png', H, PIV, .006) for k in ('stand', 'a', 'b', 'wide')}
         self.body = _card(f'{name}_body', f'{ROOT}/{name}/body.png', H, PIV, 0.0)
-        self.arm = {k: _card(f'{name}_g_{k}', f'{P}/g_{k}.png', H, (570, PIV[1]), -.008 if k.startswith('hip') else -.022, W=1140)
+        self.arm = {k: _card(f'{name}_g_{k}', f'{P}/g_{k}.png', H, (770, PIV[1]), -.008 if k.startswith('hip') else -.022, W=1540)
                     for g in ('hip', 'up', 'cheek', 'point', 'row', 'rowpull', 'pour') for k in (g, g + '_mid')
                     if os.path.exists(f'{P}/g_{k}.png')}
         self.head = {k: _card(f'{name}_h_{k}', f'{ROOT}/{name}/h_{k}.png', H, NECK, -.016) for k in ('deadpan', 'blink', 'sus', 'smug', 'shock', 'happy', 'talk', 'panic')

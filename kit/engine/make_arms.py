@@ -11,7 +11,7 @@ R['point'] = R['hip']
 pts = lambda s: [tuple(map(float, p.split(','))) for p in s.split()]
 
 def draw(name, l, r, prop=''):
-    s = f'<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="1600" viewBox="-242.75 -120 1225.5 1720"><ellipse cx="240" cy="682" rx="38" ry="50" fill="{INK}"/>'
+    s = f'<svg xmlns="http://www.w3.org/2000/svg" width="1540" height="1600" viewBox="-457.75 -120 1655.5 1720"><ellipse cx="240" cy="682" rx="38" ry="50" fill="{INK}"/>'
     for p in (l, r):
         a = ' '.join(f'{x},{y}' for x, y in p)
         s += f'<path d="M{a.split()[0]} C{" ".join(a.split()[1:])}" fill="none" stroke="{INK}" stroke-width="38" stroke-linecap="round" stroke-linejoin="round"/>'
