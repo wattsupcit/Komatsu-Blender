@@ -74,7 +74,7 @@ def make(name,t,headfn):
         dy=max(range(-30,31),key=lambda y:err(y).histogram()[255])
         area=ImageChops.offset(ta,0,dy).point(lambda v:255 if v>200 else 0).filter(ImageFilter.MinFilter(5))
         arm=ImageChops.multiply(ImageChops.invert(err(dy)).point(lambda v:255 if v>128 else 0),
-              w.convert('RGB').convert('L').point(lambda v:255 if v<60 else 0)).filter(ImageFilter.MaxFilter(3))
+              w.convert('RGB').convert('L').point(lambda v:255 if v<60 else 0)).filter(ImageFilter.MinFilter(13)).filter(ImageFilter.MaxFilter(17))
         w.paste(ImageChops.offset(t,0,dy),(0,0),ImageChops.multiply(ImageChops.subtract(area,arm),ImageChops.offset(t,0,dy).getchannel('A')))
         w.alpha_composite(heads['deadpan']); w.save(f'{A}/walk/office/{name}_walk{i}.png')
 make('dodong',shirt((70,150,235),(30,80,160),tee),dodong)

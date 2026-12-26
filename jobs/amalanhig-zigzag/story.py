@@ -112,9 +112,9 @@ def pose(f):
             d.x=13.5+.65*zz(t,41.43,1.1); d.y=-.7; run(d); d.facing=1 if zz(t+.05,41.43,1.1)>zz(t,41.43,1.1) else -1
             l.x=lerp(12.4,15.1,t,42.78,44.8); lift['lolo']=.2*abs(math.sin(f*.32))
         else:
-            d.x,d.y=14.25,-.7; l.x=14.9; l.y=.2
-            if t<46.6: tilt=lerp(0,1.35,t,44.8,45.1); show['dodong']=t>=45.8
-            else: tilt=lerp(1.35,0,t,46.6,47.0); l.y=-.2; l.x=14.9; d.x=14.25
+            d.x,d.y=14.25,-.7; l.x=14.7; l.y=.2
+            if t<46.6: tilt=lerp(0,.5,t,44.8,45.1); lift['lolo']=lerp(0,-.45,t,44.8,45.1); show['dodong']=t>=45.8
+            else: tilt=lerp(.5,0,t,46.6,47.0); lift['lolo']=lerp(-.45,0,t,46.6,47.0); l.y=-.2; l.x=14.9; d.x=14.25
     elif t<53.16:
         g.x,g.y=13.0,-.3; show['dodong']=show['lolo']=False
     else:
@@ -130,6 +130,9 @@ def pose(f):
             u=min(1,(t-62.8)/.6); s.x=lerp(27.3,28.35,t,62.8,63.4); lift['swim']=.85*(1-u)-.35*u+1.2*math.sin(math.pi*u); tilt=u*(1-u)*3
     for i,ch in enumerate(chars):
         ch.pose(f); life.liven(ch,f,i)
+        if ch.walks:    # walk drawings have a plain face: lay the current expression on top
+            fc=ch._now('face',f)[1]
+            if fc!='deadpan': ch.head[fc][0].hide_render=False
         for o in cards(ch):
             o.location.z+=lift[ch.name]
             if not show[ch.name]: o.hide_render=True
@@ -157,7 +160,7 @@ def pose(f):
         for o,_ in [l.arm['cheek'],l.head['smug'],l.legs['stand']]: o.hide_render=False
     put('cert',61.6<=t<62.8,27.3,-.75,2.22,pop(f,61.6),.06*math.sin(f*.3))
     put('splash',53.9<=t<54.5,28.75,-.75,1.15,pop(f,53.9))
-    put('splash2',63.3<=t,28.5,-.9,1.25,min(1.25,pop(f,63.3)*1.25))
+    put('splash2',63.3<=t,28.5,-.9,.95,min(1.25,pop(f,63.3)*1.25))
     look.apply()
     sun=bpy.data.lights['sun']; sun.color=(.55,.68,1.0); sun.energy=1.5
     w=bpy.context.scene.world.node_tree.nodes
