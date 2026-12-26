@@ -61,7 +61,7 @@ for name, kind in (('bebang', 'bebang'), ('marites', 'marites')):
     for f in FACES:
         save(headgear(load(f'{K}/chars/hr/h_{f}.png'), kind), 'chars', name, f'h_{f}.png')
     # talking / singing mouth
-    s = load(f'{K}/chars/hr/h_shock.png'); save(headgear(s, kind), 'chars', name, 'h_talk.png')
+    s = load(f'{K}/chars/hr/h_shock.png'); save(headgear(load(f'{K}/chars/hr/h_happy.png') if kind == 'marites' else s, kind), 'chars', name, 'h_talk.png')
     torso = load(f'{K}/walk/office/hr_torso.png')
     for i in range(8):
         w = load(f'{K}/walk/office/hr_walk{i}.png')
