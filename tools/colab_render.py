@@ -62,3 +62,9 @@ sh(f"ffmpeg -v error -y -framerate 30 -i {F}/f%04d.png {audio} {extra} -c:v libx
 shutil.copy(f"/content/{JOB}.mp4", f"{D}/{JOB}.mp4")
 drive.flush_and_unmount()
 print(f"DONE. In Google Drive: forge_renders/{JOB}-{key}/{JOB}.mp4")
+
+# Only reached when the MP4 is safely in Drive (a failed render stops above), so free the GPU.
+print("Disconnecting the runtime to stop using compute units...")
+time.sleep(30)   # give the messages above time to show
+from google.colab import runtime
+runtime.unassign()
