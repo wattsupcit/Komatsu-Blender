@@ -54,7 +54,7 @@ def build():
             ball(((x+.1+e[0])/2,(y+e[1])/2,(2.1+e[2])/2),(.6,.06,.22),leaf).rotation_euler=(0,-math.atan2(e[2]-2.1,e[0]-x-.1),0)
     # river: bank on the left, water to the right
     box((26.3,.3,.425),(2.9,2.4,.85),soil)
-    box((31.4,1.4,.38),(7.3,4.4,.76),water,line=0)
+    box((31.4,1.4,-.12),(7.3,4.4,1.76),water,line=0)
     for r in range(9):
         y=-.6+r*.45
         for x in (28.1,29.0,29.9,30.8):

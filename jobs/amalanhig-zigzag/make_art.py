@@ -68,8 +68,14 @@ def make(name,t,headfn):
         heads[f]=headfn(op(f'{K}/chars/intern/h_{f}.png'),f); heads[f].save(f'{A}/chars/{name}/h_{f}.png')
     for i in range(8):
         w=op(f'{K}/walk/office/intern_walk{i}.png')
-        diff=ImageChops.difference(w.convert('RGB'),torso.convert('RGB')).convert('L').point(lambda v:255 if v<12 else 0)
-        w.paste(t,(0,0),ImageChops.multiply(ImageChops.multiply(diff,ta.point(lambda v:255 if v>200 else 0)),t.getchannel('A')))
+        def err(dy):
+            m=ImageChops.difference(w.convert('RGB'),ImageChops.offset(torso,0,dy).convert('RGB')).convert('L').point(lambda v:255 if v<30 else 0)
+            return ImageChops.multiply(m,ImageChops.offset(ta,0,dy).point(lambda v:255 if v>200 else 0))
+        dy=max(range(-30,31),key=lambda y:err(y).histogram()[255])
+        area=ImageChops.offset(ta,0,dy).point(lambda v:255 if v>200 else 0).filter(ImageFilter.MinFilter(5))
+        arm=ImageChops.multiply(ImageChops.invert(err(dy)).point(lambda v:255 if v>128 else 0),
+              w.convert('RGB').convert('L').point(lambda v:255 if v<60 else 0)).filter(ImageFilter.MaxFilter(3))
+        w.paste(ImageChops.offset(t,0,dy),(0,0),ImageChops.multiply(ImageChops.subtract(area,arm),ImageChops.offset(t,0,dy).getchannel('A')))
         w.alpha_composite(heads['deadpan']); w.save(f'{A}/walk/office/{name}_walk{i}.png')
 make('dodong',shirt((70,150,235),(30,80,160),tee),dodong)
 make('lolo',shirt((252,246,220),(210,195,160),barong),lolo)

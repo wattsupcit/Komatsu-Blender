@@ -12,26 +12,26 @@ T=lambda s:int(round(s*30))
 SHOTS=[
  (0,0,(0,7.2,1.75),(0,6.2,1.85),0),        # hook: Lolo up in the coffin
  (3.90,8,(0,10.6,1.8),(0,9.4,1.65),0),     # the wake
- (7.67,6,(0,7.0,2.4),(0,6.6,2.4),0),       # midnight
+ (7.67,6,(0,9.4,1.9),(0,8.8,1.9),0),       # midnight
  (9.33,8,(-.65,6.6,1.7),(-.65,5.8,1.75),0),# Dodong snacks
- (13.87,6,(.1,7.8,1.45),(.1,7.0,1.5),0),   # lid opens
- (16.44,4,(.35,7.2,1.8),(.35,6.6,1.85),0), # Lolo sits up
+ (13.87,6,(0,10.2,1.5),(0,9.4,1.5),0),   # lid opens
+ (16.44,4,(.1,9.6,1.75),(.1,9.0,1.8),0), # Lolo sits up
  (17.74,0,(.35,4.6,2.55),(.35,4.0,2.6),-3),# face, fangs
  (20.32,6,(.35,6.6,1.9),(.35,6.0,1.9),3),  # fingers
  (22.29,6,(.1,5.6,2.0),(.1,5.1,2.05),0),   # Lola
  (24.68,8,(0,9.4,1.7),(0,8.4,1.7),0),      # lore
- (28.34,8,(0,8.0,1.5),(0,7.0,1.5),0),      # tickle
+ (28.34,8,(0,9.2,1.5),(0,8.4,1.5),0),      # tickle
  (32.16,8,(8.0,10.0,1.6),(8.0,10.0,1.6),0),# run
  (34.83,8,(10.6,9.0,1.55),(11.0,8.6,1.55),0),# stiff Lolo
  (37.32,8,(12.6,6.2,1.9),(12.6,5.8,1.9),0),# Lola: zigzag
  (41.43,8,(13.6,10.2,1.7),(14.2,9.8,1.6),0),# zigzag
- (44.55,6,(15.0,8.4,1.3),(15.0,8.0,1.25),0),# pig pen
+ (44.55,6,(15.1,9.8,1.35),(15.1,9.4,1.3),0),# pig pen
  (46.60,8,(14.8,7.6,1.5),(14.8,6.4,1.6),0),# angry
  (49.53,8,(13.0,6.4,1.9),(13.0,6.0,1.9),0),# Lola: river
  (53.16,8,(28.1,10.4,2.0),(28.3,9.8,1.9),0),# jump
  (55.76,6,(28.7,6.8,1.8),(28.7,6.2,1.75),0),# laughing
  (58.59,8,(27.3,8.4,2.15),(27.3,7.4,2.2),0),# barong off
- (61.32,0,(27.3,5.4,2.85),(27.3,4.8,2.9),0),# goggles
+ (61.32,0,(27.3,5.6,2.65),(27.3,5.2,2.7),0),# goggles
  (62.55,6,(28.0,10.0,2.0),(28.4,9.0,1.8),0),# dive
 ]
 BEATS=[(T(s),w,a,b,r) for s,w,a,b,r in SHOTS]
@@ -45,7 +45,7 @@ def setup():
     rig.ROOT=HERE+'/art/chars'
     chars[:]=[rig.Char('dodong',-.65,H=2.9),rig.Char('lolo',.35,y=.3,H=3.05),rig.Char('lola',.75,H=2.7),rig.Char('swim',27.3,H=3.05)]
     life.shadows(chars)
-    for n,h in (('coffee',.42),('biscuit',.26),('clock',.8),('amalanhig',.42),('kili',.4),('zigzag',.42),('ilog',.42),('bogsh',.6),('lo',.4),('pig',.8),('cert',.62),('splash',1.2),('sweat',.18),('barong',1.0)):
+    for n,h in (('coffee',.42),('biscuit',.26),('clock',.8),('amalanhig',.42),('kili',.4),('zigzag',.42),('ilog',.42),('bogsh',.6),('lo',.4),('pig',.8),('cert',.56),('splash',1.2),('sweat',.18),('barong',1.0)):
         P[n]=js.card(n,h,tag='p_'+n)
     P['splash2']=js.card('splash',1.2,tag='p_splash2')
     # coffin on a draped bier
@@ -112,9 +112,9 @@ def pose(f):
             d.x=13.5+.65*zz(t,41.43,1.1); d.y=-.7; run(d); d.facing=1 if zz(t+.05,41.43,1.1)>zz(t,41.43,1.1) else -1
             l.x=lerp(12.4,15.1,t,42.78,44.8); lift['lolo']=.2*abs(math.sin(f*.32))
         else:
-            d.x,d.y=14.25,-.7; l.x=15.2; l.y=.2
+            d.x,d.y=14.25,-.7; l.x=14.9; l.y=.2
             if t<46.6: tilt=lerp(0,1.35,t,44.8,45.1); show['dodong']=t>=45.8
-            else: tilt=lerp(1.35,0,t,46.6,47.0); l.y=-.2; l.x=15.0; d.x=14.3
+            else: tilt=lerp(1.35,0,t,46.6,47.0); l.y=-.2; l.x=14.9; d.x=14.25
     elif t<53.16:
         g.x,g.y=13.0,-.3; show['dodong']=show['lolo']=False
     else:
@@ -142,8 +142,8 @@ def pose(f):
     put('coffee',3.9<=t<13.87,d.x-.38,d.y-.12,1.05)
     put('biscuit',9.33<=t<13.87,d.x+.28,d.y-.15,1.62+.12*math.sin(f*.4),1 if (f//9)%5 else .6)
     put('clock',7.67<=t<9.33,0,.6,3.0,pop(f,7.67),.08*math.sin(f*.5))
-    put('amalanhig',22.29<=t<24.68,.1,-.9,3.0,pop(f,22.29),.05*math.sin(f*.8))
-    put('kili',(30.0<=t<32.16) or (20.32<=t<22.29),.0 if t>25 else .35,-1.0,2.95 if t>25 else 3.15,pop(f,30.0 if t>25 else 20.32),.08*math.sin(f*.9))
+    put('amalanhig',22.29<=t<24.68,.1,-.9,2.78,pop(f,22.29),.05*math.sin(f*.8))
+    put('kili',(30.0<=t<32.16) or (20.32<=t<22.29),.0 if t>25 else .35,-1.0,2.7 if t>25 else 2.85,pop(f,30.0 if t>25 else 20.32),.08*math.sin(f*.9))
     put('zigzag',37.32<=t<39.6,12.6,-.7,2.95,pop(f,37.32))
     put('ilog',49.53<=t<51.5,13.0,-.7,2.95,pop(f,49.53))
     put('lo',56.94<=t<58.59,28.7,-.8,2.85,pop(f,56.94))
@@ -155,7 +155,7 @@ def pose(f):
         for o,_ in [l.body]+l.cycle: o.hide_render=True
         s_b=s.body[0]; s_b.hide_render=False; s_b.location=(l.x,l.y,.85); s_b.scale=(1,1,1); s_b.rotation_euler=(0,0,0)
         for o,_ in [l.arm['cheek'],l.head['smug'],l.legs['stand']]: o.hide_render=False
-    put('cert',61.6<=t<62.8,27.3,-.75,1.95,pop(f,61.6),.06*math.sin(f*.3))
+    put('cert',61.6<=t<62.8,27.3,-.75,2.22,pop(f,61.6),.06*math.sin(f*.3))
     put('splash',53.9<=t<54.5,28.75,-.75,1.15,pop(f,53.9))
     put('splash2',63.3<=t,28.5,-.9,1.25,min(1.25,pop(f,63.3)*1.25))
     look.apply()
